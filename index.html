@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>你是金陵十二钗里的哪一位</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --ink: #2f2a22;
+    --muted: #8a7b63;
+    --line: rgba(140, 100, 60, 0.18);
+    --cinnabar: #a8341f;
+    --paper: #f6ebd3;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    background: radial-gradient(120% 80% at 50% -10%, #fdf6e6 0%, #f6ebd3 45%, #efe1c4 100%);
+    color: var(--ink);
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+    display: flex;
+    justify-content: center;
+    min-height: 100%;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(180deg,
+        rgba(150, 110, 70, 0.05) 0px,
+        rgba(150, 110, 70, 0.05) 1px,
+        transparent 1px,
+        transparent 7px),
+      repeating-linear-gradient(90deg,
+        rgba(150, 110, 70, 0.025) 0px,
+        rgba(150, 110, 70, 0.025) 1px,
+        transparent 1px,
+        transparent 9px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .deco { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+
+  .deco span {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    filter: blur(38px);
+    opacity: .5;
+  }
+  .deco .b1 {
+    width: 320px; height: 320px; top: -110px; left: -120px;
+    background: radial-gradient(circle, rgba(200, 120, 80, 0.30), transparent 68%);
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+  .deco .b2 {
+    width: 300px; height: 300px; bottom: -120px; right: -110px;
+    background: radial-gradient(circle, rgba(120, 150, 120, 0.28), transparent 68%);
+    animation: drift 20s ease-in-out infinite alternate-reverse;
+  }
+  .deco .b3 {
+    width: 200px; height: 200px; top: 42%; right: -80px;
+    background: radial-gradient(circle, rgba(168, 52, 31, 0.14), transparent 70%);
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(18px, 26px, 0) scale(1.12); }
+  }
+
+  .watermark {
+    position: fixed;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    writing-mode: vertical-rl;
+    font-size: 15px;
+    letter-spacing: .5em;
+    color: rgba(120, 70, 40, 0.10);
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    padding: 30px 22px 48px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.active { display: flex; animation: rise .5s cubic-bezier(.2, .7, .3, 1) both; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .eyebrow {
+    font-size: 11px; letter-spacing: .34em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 20px;
+  }
+
+  .seal {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 5px;
+    background: linear-gradient(150deg, #c0522f, #8f2a17);
+    color: #fbeade; font-size: 19px; font-weight: 700; margin-bottom: 22px;
+    box-shadow: 0 8px 20px -8px rgba(168, 52, 31, 0.85), inset 0 1px 0 rgba(255, 255, 255, .35);
+    transform: rotate(-2deg);
+    animation: sealIn .7s cubic-bezier(.2, 1.4, .4, 1) both;
+  }
+  @keyframes sealIn {
+    from { opacity: 0; transform: rotate(-2deg) scale(.6); }
+    to { opacity: 1; transform: rotate(-2deg) scale(1); }
+  }
+
+  .hero-title {
+    font-size: 30px; line-height: 1.55; font-weight: 700;
+    letter-spacing: .02em; color: #7d2718;
+  }
+  .hero-title em {
+    font-style: normal;
+    background: linear-gradient(100deg, #a8341f 0%, #8c4a2e 50%, #33474f 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  .hero-sub { margin-top: 18px; font-size: 14.5px; line-height: 2.1; color: #6b5f4b; }
+  .hero-sub strong { color: #8c3418; font-weight: 600; }
+
+  .card {
+    margin-top: 28px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    background: linear-gradient(160deg, rgba(255, 253, 246, 0.92), rgba(255, 250, 238, 0.62));
+    box-shadow: 0 14px 34px -26px rgba(110, 70, 30, 0.9), inset 0 1px 0 rgba(255, 255, 255, .7);
+    position: relative;
+  }
+  .card::before, .card::after {
+    content: "";
+    position: absolute;
+    width: 10px; height: 10px;
+    border-style: solid;
+    border-color: rgba(168, 52, 31, 0.35);
+  }
+  .card::before { top: 6px; left: 6px; border-width: 1px 0 0 1px; }
+  .card::after { bottom: 6px; right: 6px; border-width: 0 1px 1px 0; }
+
+  .card-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13.5px; color: #5b5140; padding: 6px 0; line-height: 1.7;
+  }
+
+  .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--cinnabar); flex: 0 0 auto;
+    box-shadow: 0 0 0 3px rgba(168, 52, 31, 0.10);
+  }
+
+  .spacer { flex: 1; }
+
+  .btn {
+    margin-top: 26px; width: 100%; border: 0; cursor: pointer;
+    padding: 17px 20px; border-radius: 8px;
+    font-size: 16px; font-weight: 700; letter-spacing: .18em;
+    color: #fbefe2; font-family: inherit;
+    background: linear-gradient(100deg, #bf4527 0%, #932d19 100%);
+    box-shadow: 0 16px 30px -18px rgba(140, 40, 25, 1), inset 0 1px 0 rgba(255, 255, 255, .22);
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  .btn:hover { filter: brightness(1.06); box-shadow: 0 20px 34px -18px rgba(140, 40, 25, 1); }
+  .btn:active { transform: scale(0.982); }
+
+  .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+
+  .back {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 32px; padding: 0 11px; border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 252, 244, 0.85);
+    color: #6b5f4b; font-size: 12.5px; letter-spacing: .06em;
+    cursor: pointer; font-family: inherit;
+    transition: all .18s ease;
+    box-shadow: 0 6px 14px -12px rgba(110, 70, 30, .9);
+    white-space: nowrap;
+  }
+  .back:hover { color: var(--cinnabar); border-color: rgba(168, 52, 31, 0.45); background: #fffaf0; }
+  .back:active { transform: scale(0.96); }
+
+  .progress-wrap { flex: 1; min-width: 0; }
+
+  .progress-meta {
+    display: flex; justify-content: space-between;
+    font-size: 11.5px; letter-spacing: .14em; color: var(--muted); margin-bottom: 9px;
+  }
+  .progress-meta b { color: #8c3418; font-weight: 600; }
+
+  .track { height: 3px; border-radius: 99px; background: rgba(140, 100, 60, 0.20); overflow: hidden; }
+
+  .bar {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, #bf4527, #6d4a33);
+    transition: width .4s cubic-bezier(.4, 0, .2, 1);
+    position: relative;
+  }
+  .bar::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+    animation: shine 2.4s linear infinite;
+  }
+  @keyframes shine {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+
+  .q-title {
+    font-size: 19px; font-weight: 700; line-height: 1.8;
+    margin: 4px 0 24px; color: #332c21;
+    animation: rise .45s ease both;
+  }
+
+  .opts { display: flex; flex-direction: column; gap: 12px; }
+
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px; text-align: left; width: 100%;
+    padding: 15px 16px; border-radius: 12px;
+    border: 1px solid var(--line);
+    background: linear-gradient(150deg, rgba(255, 253, 247, 0.95), rgba(255, 250, 240, 0.75));
+    color: #3d3628; font-size: 14.5px; line-height: 1.65;
+    font-family: inherit; cursor: pointer;
+    transition: all .22s cubic-bezier(.3, .8, .4, 1);
+    box-shadow: 0 8px 20px -20px rgba(110, 70, 30, 0.9);
+    animation: rise .5s ease both;
+  }
+  .opt:nth-child(1) { animation-delay: .02s; }
+  .opt:nth-child(2) { animation-delay: .06s; }
+  .opt:nth-child(3) { animation-delay: .10s; }
+  .opt:nth-child(4) { animation-delay: .14s; }
+  .opt:nth-child(5) { animation-delay: .18s; }
+
+  .opt span { flex: 1; }
+
+  .opt i {
+    font-style: normal; font-size: 11px; color: #a99877;
+    flex: 0 0 auto; font-weight: 600;
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1px solid rgba(160, 135, 100, .45);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+    transition: all .2s ease;
+  }
+
+  .opt:hover {
+    border-color: rgba(168, 52, 31, 0.42);
+    background: linear-gradient(150deg, #fffdf7, #fdf2e2);
+    box-shadow: 0 14px 26px -18px rgba(120, 60, 25, .8);
+    transform: translateY(-1px);
+  }
+  .opt:active { transform: scale(0.986); }
+
+  .opt.picked {
+    border-color: rgba(168, 52, 31, 0.9);
+    background: linear-gradient(100deg, rgba(191, 69, 39, 0.16), rgba(140, 100, 60, 0.10));
+    box-shadow: 0 12px 24px -16px rgba(140, 40, 25, 0.9);
+  }
+  .opt.picked i { color: #fff; background: var(--cinnabar); border-color: var(--cinnabar); }
+
+  .result-label { font-size: 12px; letter-spacing: .3em; color: var(--muted); margin-bottom: 12px; }
+
+  .result-name {
+    font-size: 34px; font-weight: 700; line-height: 1.4; letter-spacing: .06em;
+    color: #7d2718;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, .7);
+  }
+
+  .name-line {
+    width: 46px; height: 3px; margin: 14px 0 4px;
+    background: linear-gradient(90deg, var(--cinnabar), rgba(168, 52, 31, 0.15));
+    border-radius: 2px;
+  }
+
+  .result-tag {
+    display: inline-block; margin-top: 14px; padding: 6px 13px;
+    font-size: 12.5px; color: #8c3418; letter-spacing: .08em;
+    border: 1px solid rgba(168, 52, 31, 0.32); border-radius: 4px;
+    background: rgba(255, 250, 240, 0.85);
+  }
+
+  .block-title {
+    margin-top: 32px; margin-bottom: 15px;
+    font-size: 12px; letter-spacing: .26em; color: var(--muted);
+    display: flex; align-items: center; gap: 9px;
+  }
+  .block-title::before {
+    content: ""; width: 3px; height: 13px; background: var(--cinnabar);
+    display: inline-block; border-radius: 2px;
+  }
+
+  .bars { display: flex; flex-direction: column; gap: 14px; }
+
+  .bar-row .line1 {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 13px; color: #5b5140; margin-bottom: 6px; letter-spacing: .06em;
+  }
+  .bar-row .line1 b { color: #8c3418; font-weight: 700; font-family: "PingFang SC", sans-serif; }
+
+  .bar-bg { height: 6px; background: rgba(140, 100, 60, 0.16); border-radius: 99px; overflow: hidden; }
+
+  .bar-fill {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, #bf4527, #5d6b52);
+    transition: width 1s cubic-bezier(.3, 0, .2, 1);
+    box-shadow: 0 0 10px rgba(168, 52, 31, .35);
+  }
+
+  .bio {
+    font-size: 14.5px; line-height: 2.15; color: #453c2c;
+    text-align: justify; text-indent: 2em; letter-spacing: .015em;
+    padding: 20px 18px;
+    border-left: 2px solid rgba(168, 52, 31, 0.35);
+    background: linear-gradient(120deg, rgba(255, 252, 245, 0.88), rgba(255, 248, 236, 0.42));
+    border-radius: 0 10px 10px 0;
+  }
+
+  .divider {
+    height: 1px; margin: 34px 0 24px;
+    background: linear-gradient(90deg, transparent, rgba(140, 100, 60, 0.35), transparent);
+  }
+
+  .footer-note {
+    margin-top: 30px; text-align: center; font-size: 11px;
+    line-height: 1.9; color: #a1927a; letter-spacing: .06em;
+  }
+
+  /* ===== 飘落花瓣 ===== */
+  .petals {
+    position: fixed; inset: 0; overflow: hidden;
+    pointer-events: none; z-index: 0;
+  }
+
+  .petal {
+    position: absolute;
+    top: -6vh;
+    border-radius: 50% 0 50% 0;
+    background: linear-gradient(135deg, rgba(248, 205, 215, 0.85), rgba(226, 160, 178, 0.42));
+    opacity: 0;
+    filter: blur(0.4px);
+    animation-name: petalFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+  }
+
+  @keyframes petalFall {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -8vh, 0) rotate(0deg);
+    }
+    12% { opacity: .55; }
+    50% { transform: translate3d(var(--dx), 50vh, 0) rotate(220deg); }
+    88% { opacity: .40; }
+    100% {
+      opacity: 0;
+      transform: translate3d(calc(var(--dx) * -0.6), 108vh, 0) rotate(460deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .petals { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deco">
+  <span class="b1"></span>
+  <span class="b2"></span>
+  <span class="b3"></span>
+</div>
+<div class="petals" id="petals"></div>
+<div class="watermark">金陵十二钗</div>
+
+<div class="app">
+
+  <!-- ===== 首页 ===== -->
+  <section class="screen active" id="screen-home">
+    <div class="eyebrow">RED&nbsp;CHAMBER</div>
+    <div class="seal">梦</div>
+    <h1 class="hero-title">你是《红楼梦》，<br /><em>十二金钗里的谁</em></h1>
+    <p class="hero-sub">
+      大观园里那么多女子，各有各的性情人品。<br />
+      若把你放进这座园子，<br />
+      你身上那股气韵，<strong>更像十二钗中的哪一位？</strong>
+    </p>
+    <div class="card">
+      <div class="card-row"><span class="dot"></span><span>十二钗十二位，容得下十二种活法</span></div>
+      <div class="card-row"><span class="dot"></span><span>全程约 3 分钟，凭第一直觉回答</span></div>
+      <div class="card-row"><span class="dot"></span><span>没有标准答案，选得像你就好</span></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="start">开 始 入 园</button>
+    <p class="footer-note">结果仅供娱乐，不作人物评价依据</p>
+  </section>
+
+  <!-- ===== 答题 ===== -->
+  <section class="screen" id="screen-quiz">
+    <div class="topbar">
+      <button class="back" id="backBtn">← 上一题</button>
+      <div class="progress-wrap">
+        <div class="progress-meta"><span>入 园 途 中</span><span><b id="cur">1</b> / 15</span></div>
+        <div class="track"><div class="bar" id="bar"></div></div>
+      </div>
+    </div>
+    <h2 class="q-title" id="qText"></h2>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <!-- ===== 结果 ===== -->
+  <section class="screen" id="screen-res">
+    <div class="result-label">YOUR&nbsp;RESULT</div>
+    <div class="result-name" id="resName"></div>
+    <div class="name-line"></div>
+    <div class="result-tag" id="resTag"></div>
+
+    <div class="block-title">你的心性分布</div>
+    <div class="bars" id="dimBars"></div>
+
+    <div class="block-title">人物小传</div>
+    <p class="bio" id="resBio"></p>
+
+    <div class="divider"></div>
+    <button class="btn" id="restart">再 测 一 次</button>
+    <p class="footer-note">结果仅供娱乐 · 不涉及真实人物评价</p>
+  </section>
+
+</div>
+
+<script>
+/* ===== 题库：每题选项顺序已打乱，分值不按 A→E 递增 ===== */
+const DIMS = ["聪慧", "敏锐", "风骨", "温柔", "清醒"];
+
+const QUIZ = [
+  { d: 0, q: "遇到陌生难题、或者没接触过的新事物，你的状态多半是？",
+    o: [
+      { t: "举一反三，还能自己延伸出新想法", v: 10 },
+      { t: "很难理解，需要别人反复讲解", v: 2 },
+      { t: "一点就通，很快能抓住重点", v: 8 },
+      { t: "别人讲一遍，大致可以弄懂", v: 6 },
+      { t: "慢慢琢磨，很久才摸到门道", v: 4 }
+    ]},
+  { d: 0, q: "一群人讨论、写东西或者商量办法，你通常处在什么位置？",
+    o: [
+      { t: "有想法，但表达平平", v: 6 },
+      { t: "见解独到，常常让人眼前一亮", v: 10 },
+      { t: "听懂一部分，只能附和别人", v: 4 },
+      { t: "跟不上思路，很少发言", v: 2 },
+      { t: "思路清晰，观点得体出彩", v: 8 }
+    ]},
+  { d: 0, q: "学一门新技能、或者打理一堆繁杂事务，你？",
+    o: [
+      { t: "条理清楚，能兼顾好几件事", v: 8 },
+      { t: "上手很慢，容易混乱出错", v: 2 },
+      { t: "善于规划优化，总能找到更巧妙的方式", v: 10 },
+      { t: "可以完成，但效率偏低", v: 4 },
+      { t: "按部就班，稳妥做好分内事", v: 6 }
+    ]},
+  { d: 1, q: "一群人相处，有人情绪不对、心里藏着事，你？",
+    o: [
+      { t: "事后回想，才感觉有点不对劲", v: 4 },
+      { t: "一眼读懂心思，连藏起来的情绪也能捕捉", v: 10 },
+      { t: "隐约觉得气氛不对，但猜不出原因", v: 6 },
+      { t: "几乎察觉不到异样", v: 2 },
+      { t: "很快感受到对方的情绪变化", v: 8 }
+    ]},
+  { d: 1, q: "别人说了一句委婉含蓄、话里有话的话，你？",
+    o: [
+      { t: "能读懂潜台词", v: 8 },
+      { t: "要别人点明才明白", v: 4 },
+      { t: "迅速分辨出真实想法与客套", v: 10 },
+      { t: "完全听不出弦外之音", v: 2 },
+      { t: "隐约觉得另有含义，但拿不准", v: 6 }
+    ]},
+  { d: 1, q: "环境气氛发生细微变化，比如忽然变冷、暗流涌动，你？",
+    o: [
+      { t: "毫无感觉", v: 2 },
+      { t: "能感受到氛围的变化", v: 8 },
+      { t: "很久之后才慢慢察觉", v: 4 },
+      { t: "对细微的张力格外敏感", v: 10 },
+      { t: "隐约觉得不舒服", v: 6 }
+    ]},
+  { d: 2, q: "一件事明显违背你的原则，所有人都劝你顺从，你会？",
+    o: [
+      { t: "委婉表达想法，不行就让步", v: 6 },
+      { t: "绝不违心，宁可付出代价也不妥协", v: 10 },
+      { t: "直接妥协，顺着大家来", v: 2 },
+      { t: "心里难受，但还是选择退让", v: 4 },
+      { t: "坚持立场，礼貌争辩", v: 8 }
+    ]},
+  { d: 2, q: "看到不公、有人欺负弱小，你的选择？",
+    o: [
+      { t: "敢于对抗，一定要守住是非底线", v: 10 },
+      { t: "心里同情，但不敢插手", v: 4 },
+      { t: "装作看不见，避开麻烦", v: 2 },
+      { t: "温和劝解，点到为止", v: 6 },
+      { t: "有理有据出面制止", v: 8 }
+    ]},
+  { d: 2, q: "有人想逼你改掉本心、去迎合世俗标准，你？",
+    o: [
+      { t: "被动妥协，暗自委屈", v: 4 },
+      { t: "本心坚定，绝不随波逐流", v: 10 },
+      { t: "守住底线，不轻易改变", v: 8 },
+      { t: "顺从改变自己", v: 2 },
+      { t: "折中调和，部分迁就", v: 6 }
+    ]},
+  { d: 3, q: "身边人难过受挫、需要安慰的时候，你？",
+    o: [
+      { t: "简单客套地安慰一下", v: 4 },
+      { t: "不知所措，不知道怎么回应", v: 2 },
+      { t: "细心体恤，顾及对方感受", v: 8 },
+      { t: "共情极强，懂得体谅难处，待人宽厚包容", v: 10 },
+      { t: "耐心倾听，温和陪伴", v: 6 }
+    ]},
+  { d: 3, q: "和别人产生小摩擦、小矛盾，你？",
+    o: [
+      { t: "可以和好，但心里留着隔阂", v: 6 },
+      { t: "天性宽厚，待人包容，不喜欢计较", v: 10 },
+      { t: "容易记挂，心生芥蒂", v: 2 },
+      { t: "愿意体谅对方难处，好好沟通", v: 8 },
+      { t: "心里介意，不太愿意谅解", v: 4 }
+    ]},
+  { d: 3, q: "对待身边身份、处境不如自己的人，你？",
+    o: [
+      { t: "真诚关照，待人宽厚", v: 8 },
+      { t: "礼貌平等地对待", v: 6 },
+      { t: "不自觉轻视、不耐烦", v: 2 },
+      { t: "体恤弱势，心怀善意，一视同仁", v: 10 },
+      { t: "保持距离，客气疏离", v: 4 }
+    ]},
+  { d: 4, q: "一件事看起来风光热闹、人人追捧，你？",
+    o: [
+      { t: "跟着大家一起追捧，看不到隐患", v: 2 },
+      { t: "隐约觉得未必长久，但不愿多想", v: 6 },
+      { t: "一眼看透繁华背后的危机", v: 10 },
+      { t: "只看见好处，很少思考风险", v: 4 },
+      { t: "能预判其中潜藏的问题", v: 8 }
+    ]},
+  { d: 4, q: "身处安逸顺遂的环境里，你？",
+    o: [
+      { t: "居安思危，提前留好后路", v: 8 },
+      { t: "沉浸享受，完全不考虑以后", v: 2 },
+      { t: "满足当下，很少设想变故", v: 4 },
+      { t: "偶尔会担心，但不会提前准备", v: 6 },
+      { t: "明白盛极必衰，一直保有危机感", v: 10 }
+    ]},
+  { d: 4, q: "看待人情关系，你更相信？",
+    o: [
+      { t: "愿意相信长久情谊，很少看见凉薄", v: 4 },
+      { t: "明白有聚有散，理性看待", v: 8 },
+      { t: "人情长久稳固，大家都会真心相待", v: 2 },
+      { t: "看透人情冷暖，明白世事本就无常", v: 10 },
+      { t: "知道有变数，但愿意往好处期待", v: 6 }
+    ]}
+];
+
+const BASE = [
+  { name: "林黛玉", v: [10,10,8,5,7], tag: "灵秀孤高 · 才情冠绝", bio: "林黛玉，字颦卿，别号潇湘妃子，贾母外孙女。她是大观园里最具灵气与诗心的女子，天资卓绝，灵秀天成，满腹才情皆为真性真情。她为人率真澄澈，不饰雕琢，心窍玲珑，看人看事自有一番通透风骨；虽外显清冷敏感，内里却柔软真挚、爱憎分明，待人一片赤诚。她风骨高洁，不慕荣华，不随流俗，以诗明志，以情养心，笔下文字清隽孤雅，自有一段旁人难及的气韵。她与宝玉心意相通，是灵魂相依的知己。这样一位冰雪聪明、蕙质兰心的女子，纵然命途多舛、早夭于风尘，那份干净纯粹的灵性，也长留于大观园的记忆之中。" },
+  { name: "薛宝钗", v: [9,9,7,9,9], tag: "端庄温润 · 通达周全", bio: "薛宝钗，出身薛家，容貌丰美端庄，气度温润娴雅，是闺秀中难得的端方人物。她天资聪慧，博学多才，于诗书笔墨间修养深厚，见识通透，行事周全。她性情宽厚平和，待人谦和有礼，上上下下都能相处得体，是真正懂得分寸与体谅的人。她沉稳内敛，心思细腻，遇事冷静自持，不张扬、不矫情，懂得顾全大局，也懂得藏锋守拙。她守礼持重，却并非冷漠世故，内里自有一种体贴与担当。如此端庄淑慧、温润如玉的女子，虽一生为礼教所缚、终落孤寂，那份沉稳通透的涵养与品格，仍令人敬重叹赏。" },
+  { name: "贾元春", v: [8,8,8,9,8], tag: "端方大气 · 隐忍持重", bio: "贾元春，贾政嫡长女，宝玉长姐，十二钗之首。她雍容端丽，贤良淑德，自幼品性端正，娴静大方，身负教养与家族期许。身居深宫，她见识沉稳，气度端庄，既有大家闺秀的风范，也有胸怀家国的格局。她富贵加身，却不骄矜，深知浮华背后的不易，言语间始终藏着一份清醒与宽厚。省亲之时，她感念亲情，体恤奢靡，尽显温柔与审慎。她一生为家族荣耀所托，负重自持，默默承担起联结宗亲与宫廷的分量。这样一位端方大气、沉静坚韧的女子，虽盛年早逝，她在荣宠之下的隐忍与担当，始终是贾府心中最厚重的一份荣光。" },
+  { name: "贾探春", v: [9,7,10,6,9], tag: "精明果决 · 志量高远", bio: "贾探春，贾政庶女，号蕉下客，海棠诗社的发起之人。她聪慧果决，志量高远，襟怀开阔，颇有须眉般的干练与格局。虽为庶出，她却自尊自立，从不自轻，眼界开阔，处事利落。她才情清雅，更擅理事治家，执掌家政期间，眼光精准，条理分明，兴利除弊，敢作敢为，尽显明敏干练的管理之才。她性格爽直刚烈，公私分明，不徇私情，不攀附、不敷衍，待人自有一份坦荡与热忱。她有抱负、有见地，对家族与前程都看得通透。这样一位英气干练、精明果敢的女子，纵然因生不逢时、身为女子而抱负难展，她那份志向与魄力，仍在十二钗中独放异彩。" },
+  { name: "史湘云", v: [7,6,6,8,3], tag: "爽朗明媚 · 坦荡率真", bio: "史湘云，贾母侄孙女，自幼失怙，却活得明朗畅快。她是大观园中最明媚洒脱的女子，生性豪爽直率，襟怀坦荡，不藏心机，不扭捏作态，一颦一笑都带着真切的热气。虽身世孤苦、在家境中多受委屈，她却从未变得阴郁怯懦，始终乐观赤诚，待人热忱宽厚。她才情超逸，诗思敏捷，落笔洒脱豪放，自成风流，于诗词间尽显爽朗胸襟。她不拘小节，随性自在，不被闺阁规矩拘住，活得鲜活尽兴。如此爽朗率真、光华内蕴的女子，纵然命途飘零、晚景清苦，那份自在通透与明媚热忱，仍是红楼中最动人的一抹亮色。" },
+  { name: "妙玉", v: [8,7,9,2,6], tag: "清雅孤高 · 洁身自守", bio: "妙玉，出身书香门第，带发修行，居于栊翠庵。她气质空灵清雅，心性高洁出尘，自有一段不染俗氛的古典气韵。她精通琴棋书画，深谙茶道诗文，品味雅致，格调清逸，于艺术修养上别有一番造诣。她待人接物自有清高的风骨，守着内心的洁净与坚持，不趋炎附势，不迎合世俗。表面孤冷疏离，实则内心情思细腻，藏着未脱尘缘的温柔与执着，并非真正的木石无心。她以清净自持，在浮华园囿中守着自己一方天地。这样一位清雅脱俗、慧心内敛的女子，虽最终命运飘零，那份不落尘俗的清贵气质，依旧令人难忘。" },
+  { name: "贾迎春", v: [5,4,2,10,2], tag: "温厚和顺 · 善意满盈", bio: "贾迎春，贾赦庶女，贾府二小姐。她性情温厚和顺，待人柔软良善，与世无争，是闺阁中最敦厚安静的一位。她心地纯善，待人宽厚，不爱计较，也不愿与人相争，凡事多替别人着想，少一份锋芒，多一份包容。她不善应酬争竞，却自有一份安然守拙的本分，温柔恬淡，不慕虚荣，不惹是非。她虽柔弱木讷，缺乏棱角，却心性善良纯粹，从无害人之心。如此温良恭顺、恬静宽厚的女子，在争斗不休的贾府里，本应被好好相待，却因性情懦弱、识人不清而落得悲苦结局。她的温柔并非过错，只是乱世之中，良善之人更易受伤，令人怜惜叹惋。" },
+  { name: "贾惜春", v: [6,9,9,1,10], tag: "清冷通透 · 决绝自守", bio: "贾惜春，宁国府贾敬之女，四小姐，年纪最小而心性最沉静。她自幼早熟通透，性情清冷疏淡，不恋繁华，不喜热闹，对人情往来自有一份旁观者的清醒与克制。她沉静专注，尤擅丹青，笔下大观园景致细腻精微，可见其心思玲珑、审美清雅。身处繁华簇锦之中，她却早早看透人情凉薄与家族虚妄，于是选择退守己身，不沾纷争，不萦尘念。她看似淡漠寡情，实则是对世事绝望之后的清醒自守。这样一位清灵慧黠、通透决绝的女子，最终勘破尘缘，青灯古佛相伴，虽前路寂寥，却是她为自己选的一条清净出路。" },
+  { name: "王熙凤", v: [9,10,5,3,7], tag: "精明泼辣 · 魄力过人", bio: "王熙凤，贾琏之妻，荣国府实际掌家人。她明艳照人，口齿伶俐，精明干练，是贾府中最有魄力、最有风采的人物。她头脑灵活，反应极快，长袖善舞，八面玲珑，上能应酬长辈，下能调度一众仆从，将繁杂家政打理得井井有条，治家能力与胆识气魄不输男子。她性情爽利张扬，办事决断，杀伐之间自有一套章法；内里也有对姐妹的照拂与对家族的担当。她才华出众，手段泼辣，是红楼里最鲜活、最有故事感的女子。纵然一生机关算尽、树敌颇多，落得晚景凄凉，她的精明才干、风姿气魄，依旧在一众闺阁之中显得格外夺目。" },
+  { name: "巧姐", v: [1,1,1,7,1], tag: "单纯质朴 · 天真良善", bio: "巧姐，贾琏与王熙凤之女，十二钗中年纪最小。她天真纯善，质朴无邪，自幼在锦绣堆中长大，心性干净纯粹，不谙世俗心机，也不见争竞刻薄。她温柔懵懂，惹人怜爱，是家族盛景里被小心护着的一朵小花。家族败落之后，她虽历经颠沛，险些遭人算计，却幸得贵人相救，得以远离豪门纷争，归于乡野，过上平实安稳的日子。她前半生享尽荣华，后半生洗尽铅华，是十二钗里难得得一善终的姑娘。如此单纯良善、福缘深厚的女子，历经风波之后终得一份平凡安稳，也是乱世之中一份值得庆幸的归宿。" },
+  { name: "李纨", v: [6,5,6,9,5], tag: "温婉持重 · 沉静守本", bio: "李纨，贾珠之妻，贾兰之母，出身书香世家。她端庄贤淑，温厚平和，是传统意义上品行端方的贤淑女子。年少守寡之后，她清心自持，不涉纷争，不慕浮华，将一腔心思都放在抚育幼子与料理闺阁雅事之上。她性情宽厚，待人谦和，主持诗社，照拂姐妹，温柔而有分寸。她一生克制隐忍，把青春与期盼都寄托在儿子身上，教子有成，终得封诰之荣。她沉静守礼，勤俭持家，自有一份母性的坚韧与端庄。这样一位温柔贤淑、持家有道的女子，虽一生清寂，少了几分自在欢畅，她的持重与付出，仍值得敬重。" },
+  { name: "秦可卿", v: [8,8,4,10,8], tag: "温柔妥帖 · 通透明理", bio: "秦可卿，贾蓉之妻，宁国府长孙媳妇，兼有钗黛之美，容颜绝世。她温柔婉顺，待人妥帖周到，心地和善，上上下下无不对她称许赞叹。她出身寒门，却行事得体，不卑不亢，待人宽厚体贴，是真正懂得人情分寸的好媳妇。她心性通透，见识长远，早已察觉繁华背后的隐忧，临终托梦凤姐，叮嘱预留后路，可见其思虑周全、眼光卓识。她柔美温婉，处事圆融，是宁国府里难得令人亲近敬重的人物。" }
+];
+
+/* ===== 状态 ===== */
+const state = { idx: 0, answers: new Array(QUIZ.length).fill(null) };
+
+const $ = (id) => document.getElementById(id);
+const screens = ["screen-home", "screen-quiz", "screen-res"];
+
+function show(id) {
+  screens.forEach((s) => $(s).classList.toggle("active", s === id));
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  const item = QUIZ[state.idx];
+  $("qText").textContent = item.q;
+  $("cur").textContent = state.idx + 1;
+  $("bar").style.width = (state.idx / QUIZ.length * 100) + "%";
+  $("backBtn").textContent = state.idx === 0 ? "← 首页" : "← 上一题";
+
+  const box = $("opts");
+  box.innerHTML = "";
+  item.o.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    if (state.answers[state.idx] === i) btn.classList.add("picked");
+    const label = document.createElement("i");
+    label.textContent = "ABCDE"[i];
+    const span = document.createElement("span");
+    span.textContent = o.t;
+    btn.appendChild(label);
+    btn.appendChild(span);
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#opts .opt").forEach((el) => el.classList.remove("picked"));
+      btn.classList.add("picked");
+      state.answers[state.idx] = i;
+      setTimeout(() => nextStep(), 220);
+    });
+    box.appendChild(btn);
+  });
+}
+
+function nextStep() {
+  state.idx += 1;
+  if (state.idx < QUIZ.length) {
+    renderQuestion();
+  } else {
+    $("bar").style.width = "100%";
+    showResult();
+  }
+}
+
+function prevStep() {
+  if (state.idx === 0) {
+    show("screen-home");
+    return;
+  }
+  state.idx -= 1;
+  state.answers[state.idx] = null;  // 清空该题，方便重新选择
+  renderQuestion();
+}
+
+function userVector() {
+  const sums = [0, 0, 0, 0, 0];
+  const counts = [0, 0, 0, 0, 0];
+  QUIZ.forEach((q, i) => {
+    const a = state.answers[i];
+    if (a === null) return;
+    sums[q.d] += q.o[a].v;
+    counts[q.d] += 1;
+  });
+  return sums.map((s, i) => (counts[i] ? s / counts[i] : 0));
+}
+
+function distance(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.pow(a[i] - b[i], 2);
+  return Math.sqrt(sum);
+}
+
+function showResult() {
+  const vec = userVector();
+  let best = BASE[0], bestDist = Infinity;
+  BASE.forEach((p) => {
+    const d = distance(vec, p.v);
+    if (d < bestDist) { bestDist = d; best = p; }
+  });
+
+  $("resName").textContent = best.name;
+  $("resTag").textContent = best.tag;
+  $("resBio").textContent = best.bio;
+  show("screen-res");
+
+  const dimBox = $("dimBars");
+  dimBox.innerHTML = "";
+  DIMS.forEach((name, i) => {
+    const val = Math.round(vec[i] * 10) / 10;
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = '<div class="line1"><span></span><b></b></div><div class="bar-bg"><div class="bar-fill"></div></div>';
+    row.querySelector(".line1 span").textContent = name;
+    row.querySelector(".line1 b").textContent = val.toFixed(1);
+    dimBox.appendChild(row);
+    const fill = row.querySelector(".bar-fill");
+    setTimeout(() => { fill.style.width = Math.min(val / 10 * 100, 100) + "%"; }, 120 + i * 100);
+  });
+}
+
+function start() {
+  state.idx = 0;
+  state.answers = new Array(QUIZ.length).fill(null);
+  renderQuestion();
+  $("bar").style.width = "0%";
+  show("screen-quiz");
+}
+
+$("start").addEventListener("click", start);
+$("restart").addEventListener("click", start);
+$("backBtn").addEventListener("click", prevStep);
+
+/* ===== 生成飘落花瓣 ===== */
+(function makePetals() {
+  const box = document.getElementById("petals");
+  const COUNT = 12;
+  for (let i = 0; i < COUNT; i++) {
+    const p = document.createElement("span");
+    p.className = "petal";
+    const size = 12 + Math.random() * 10;
+    p.style.width = size + "px";
+    p.style.height = size * 0.82 + "px";
+    p.style.left = Math.random() * 96 + "vw";
+    p.style.setProperty("--dx", (Math.random() * 90 - 45) + "px");
+    p.style.animationDuration = (20 + Math.random() * 14).toFixed(1) + "s";
+    p.style.animationDelay = (-Math.random() * 16).toFixed(1) + "s";
+    p.style.opacity = 0.35 + Math.random() * 0.3;
+    box.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
